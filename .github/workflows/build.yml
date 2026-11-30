@@ -1,0 +1,44 @@
+
+name: Build NawajeApp APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'NawajeApp.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project
+        run: |
+          mkdir -p extracted
+          unzip -o NawajeApp.zip -d extracted
+
+      - name: Build APK
+        working-directory: extracted/NawajeApp
+        run: gradle clean assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NawajeApp-Debug-APK
+          path: extracted/NawajeApp/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
